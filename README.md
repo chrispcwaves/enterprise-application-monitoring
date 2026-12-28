@@ -69,3 +69,26 @@ In a second terminal run the traffic generator and open http://localhost:8000/me
 ## Portfolio walkthrough
 
 Capture a screenshot of the dashboard during normal traffic and during the simulated incident, and record the observed alert/recovery times in the runbook. Be ready to explain why percentiles, a minimum traffic threshold, and bounded metric labels matter. This is a synthetic lab, not a claim of production deployment or real performance improvements.
+
+## Local Incident Simulation Results
+
+The monitoring platform was deployed locally using
+Docker Compose and tested across three traffic scenarios.
+
+| Phase | Total Requests | Successful | Failed | Error Rate |
+|---|---:|---:|---:|---:|
+| Baseline | 720 | 720 | 0 | 0% |
+| Simulated Incident | 1200 | 921 | 279 | 23.25% |
+| Recovery | 1200 | 1200 | 0 | 0% |
+
+### Key Findings
+
+- Processed 3,120 simulated API requests.
+- Identified intermittent HTTP 503 errors affecting the Orders API through structured application logs.
+- Observed successful responses from the Accounts and Catalog services during the simulated incident.
+- Achieved a 100% request success rate during the recovery scenario.
+
+All four Docker containers started successfully.
+These results represent a controlled synthetic
+incident simulation, not a real production outage.
+
