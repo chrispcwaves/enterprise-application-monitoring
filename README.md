@@ -100,3 +100,13 @@ response latency, simulated errors, and recovery.
 
 ![Grafana Monitoring Dashboard](docs/screenshots/grafana-dashboard.png)
 
+
+## Automated Incident Detection
+
+Prometheus successfully triggered the ElevatedErrorRate
+alert during the simulated application incident.
+The API availability and high-latency alerts remained
+inactive.
+
+![Prometheus Firing Alert](docs/screenshots/prometheus-alert.png)
+
