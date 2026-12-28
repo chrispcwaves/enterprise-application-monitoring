@@ -1,0 +1,24 @@
+groups:
+  - name: synthetic-api
+    rules:
+      - alert: ApiUnavailable
+        expr: up{job="synthetic_api"} == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: API metrics endpoint is unavailable
+      - alert: ElevatedErrorRate
+        expr: (sum by (route)(rate(lab_http_requests_total{status=~"5.."}[1m])) / sum by (route)(rate(lab_http_requests_total[1m]))) > 0.10 and sum by (route)(rate(lab_http_requests_total[1m])) > 0.1
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: More than 10% of requests failed for {{ $labels.route }}
+      - alert: HighP95Latency
+        expr: histogram_quantile(0.95, sum by (route, le)(rate(lab_http_request_duration_seconds_bucket[1m]))) > 0.5 and sum by (route)(rate(lab_http_requests_total[1m])) > 0.1
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: P95 latency exceeds 500 ms for {{ $labels.route }}
