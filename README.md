@@ -92,3 +92,11 @@ All four Docker containers started successfully.
 These results represent a controlled synthetic
 incident simulation, not a real production outage.
 
+
+## Grafana Dashboard
+
+The dashboard visualizes application traffic,
+response latency, simulated errors, and recovery.
+
+![Grafana Monitoring Dashboard](docs/screenshots/grafana-dashboard.png)
+
