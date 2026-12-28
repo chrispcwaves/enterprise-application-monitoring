@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Interactive replay of a recorded synthetic incident simulation with FastAPI, Prometheus, Grafana and Alertmanager.">
+<title>Enterprise API Reliability — Incident Replay</title>
+<style>
+:root{color-scheme:dark;--bg:#0b111a;--panel:#131e2c;--border:#2b3a4f;--text:#eef4ff;--muted:#a6b6ca;--teal:#49d4ba;--red:#ff8a9c;--amber:#ffc27c;--gray:#33445a;--accent:#86b7ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:var(--accent);text-underline-offset:3px}a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}button{font:inherit;cursor:pointer}
+.shell{max-width:1320px;margin:auto;padding:32px 34px 52px}header{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;flex-wrap:wrap;margin-bottom:24px}h1{font-size:clamp(28px,4vw,42px);letter-spacing:-1.5px;line-height:1.1;margin:0 0 8px}h2{font-size:19px;letter-spacing:-.3px;margin:0 0 6px}h3{font-size:15px;margin:0 0 10px}p{margin:0}small,.muted{color:var(--muted)}.repo{border:1px solid var(--border);padding:10px 15px;border-radius:8px;color:var(--text);text-decoration:none;font-weight:600;white-space:nowrap}.notice{background:#132638;border-left:3px solid var(--accent);padding:12px 15px;border-radius:0 8px 8px 0;color:#c2d4ec;margin-bottom:22px;font-size:13px}.timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}.phase{padding:14px;text-align:left;display:flex;flex-direction:column;gap:4px;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--text);min-width:0}.phase[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal);background:#142c31}.phase strong{font-size:16px}.phase small{font-size:12px}.phase .mark{font-size:12px;font-weight:700;letter-spacing:.045em;text-transform:uppercase;color:var(--teal)}.phase[data-phase=incident] .mark{color:var(--red)}.section-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.replay{display:flex;gap:8px;align-items:center}.replay button{border:1px solid var(--border);border-radius:7px;background:#203149;color:var(--text);font-size:13px;padding:8px 12px}.replay button:disabled{opacity:.5;cursor:default}.cursor{height:4px;background:var(--gray);margin:10px 0 20px;overflow:hidden;border-radius:3px}.cursor div{height:100%;width:33.33%;background:var(--teal);transition:width .25s}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.tile,.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px}.tile strong{font-size:clamp(24px,3vw,35px);display:block;letter-spacing:-1px;font-variant-numeric:tabular-nums;margin:4px 0}.tile small{font-size:12px}.danger{color:var(--red)}.good{color:var(--teal)}.layout{display:grid;grid-template-columns:1.1fr 1fr;gap:12px;margin-top:12px}.phase-name{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.status{padding:3px 9px;background:#19392f;color:#8be4c7;border-radius:99px;font-size:12px;font-weight:700}.status.bad{background:#462733;color:#ffb3bd}.detail{font-size:14px;color:#cbd8e8;min-height:72px}.meter{display:flex;height:16px;background:var(--gray);border-radius:4px;overflow:hidden;margin:14px 0 8px}.meter .ok{background:var(--teal)}.meter .err{background:var(--red)}.legend{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px}.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:var(--teal)}.legend span:last-child::before{background:var(--red)}.chart{display:grid;gap:13px;margin:15px 0 5px}.chartrow{display:grid;grid-template-columns:84px minmax(0,1fr) 63px;gap:9px;align-items:center;font-size:13px}.track{height:12px;background:var(--gray);border-radius:4px;overflow:hidden}.fill{height:100%;background:var(--red)}.chartrow.selected{color:#fff;font-weight:700}.chartrow.selected .track{outline:1px solid var(--accent);outline-offset:3px}.chartrow span:last-child{text-align:right;font-variant-numeric:tabular-nums}.axis{display:flex;justify-content:space-between;margin:0 72px 0 93px;font-size:11px;color:var(--muted)}.rules{display:grid;gap:9px;margin-top:12px}.rule{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--border)}.rule:last-child{border-bottom:0}.rule strong{font-size:13px;overflow-wrap:anywhere}.rule small{font-size:12px}.section{margin-top:28px}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px;margin-top:10px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--border)}th{font-weight:500;color:var(--muted)}td:not(:first-child),th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}tr[data-selected=true]{background:#1b3440}tfoot td{font-weight:700;border:0}.evidence{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;margin-top:12px}.evidence figure{margin:0;padding:16px;background:var(--panel);border:1px solid var(--border);border-radius:12px;min-width:0}.evidence img{display:block;width:100%;height:auto;border:1px solid var(--border);border-radius:5px;margin:10px 0}.evidence figcaption{color:var(--muted);font-size:13px}.evidence p{font-size:13px}.evidence a{font-size:13px}.footer{color:var(--muted);font-size:12px;margin-top:24px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:800px){.shell{padding:22px 15px 40px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.layout,.evidence{grid-template-columns:1fr}.phase{padding:10px}.phase strong{font-size:14px}.phase small{font-size:11px}.tile,.panel{padding:15px}}@media(max-width:420px){.timeline{grid-template-columns:1fr}.phase{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}.phase small{width:100%}.chartrow{grid-template-columns:70px minmax(0,1fr) 58px}.axis{margin:0 65px 0 79px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cursor div{transition:none}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header><div><h1>Enterprise API Reliability</h1><p class="muted">Incident investigation &amp; recovery · FastAPI, Docker, Prometheus and Grafana</p></div><a class="repo" href="https://github.com/chrispcwaves/enterprise-application-monitoring">View source on GitHub ↗</a></header>
+<div class="notice"><strong>Recorded simulation — not live telemetry.</strong> Replay the December 28, 2026 local lab test. All request counts come from the actual synthetic test runs. The alert screenshot was captured in a separate repeat of the incident.</div>
+<div class="section-header"><h2>Incident timeline</h2><div class="replay"><button id="play" type="button">▶ Replay</button><button id="pause" type="button" disabled>Pause</button></div></div>
+<div class="timeline" role="group" aria-label="Select incident phase">
+<button class="phase" data-phase="baseline" aria-pressed="true"><span class="mark">Baseline</span><strong>Normal traffic</strong><small>90 seconds · 8 requests/s target</small></button>
+<button class="phase" data-phase="incident" aria-pressed="false"><span class="mark">Incident</span><strong>Orders degradation</strong><small>120 seconds · 10 requests/s target</small></button>
+<button class="phase" data-phase="recovery" aria-pressed="false"><span class="mark">Recovery</span><strong>Normal traffic restored</strong><small>120 seconds · 10 requests/s target</small></button>
+</div>
+<div class="cursor" aria-hidden="true"><div id="progress"></div></div>
+<div class="kpis" aria-label="Selected phase metrics">
+<div class="tile"><p class="muted">Total requests</p><strong id="requests">720</strong><small id="rate">8 req/s target</small></div>
+<div class="tile"><p class="muted">Successful responses</p><strong id="successful" class="good">720</strong><small>HTTP 200</small></div>
+<div class="tile"><p class="muted">Failed responses</p><strong id="failed">0</strong><small>HTTP 503</small></div>
+<div class="tile"><p class="muted">Error rate</p><strong id="error-rate">0%</strong><small>Failures ÷ all requests</small></div>
+</div>
+<div class="layout">
+<section class="panel">
+<div class="phase-name"><h2 id="phase-title">Normal traffic</h2><span class="status" id="phase-status">Baseline</span></div>
+<p id="phase-detail" class="detail">The script sent 720 normal requests across Accounts, Catalog and Orders. All returned HTTP 200.</p>
+<div class="meter" role="img" id="meter" aria-label="100% successful responses"><div id="meter-ok" class="ok" style="width:100%"></div><div id="meter-err" class="err" style="width:0%"></div></div>
+<div class="legend"><span id="success-label">720 successful</span><span id="failure-label">0 failed</span></div>
+</section>
+<section class="panel"><h2>Error rate by phase</h2><p class="muted">Measured across the three test runs</p>
+<div class="chart" aria-label="Overall error rate by phase, 0%, 23.25%, 0%">
+<div class="chartrow selected" data-chart="baseline"><span>Baseline</span><div class="track"><div class="fill" style="width:0%"></div></div><span>0%</span></div>
+<div class="chartrow" data-chart="incident"><span>Incident</span><div class="track"><div class="fill" style="width:93%"></div></div><span>23.25%</span></div>
+<div class="chartrow" data-chart="recovery"><span>Recovery</span><div class="track"><div class="fill" style="width:0%"></div></div><span>0%</span></div>
+</div><div class="axis" aria-hidden="true"><span>0%</span><span>25%</span></div>
+</section>
+</div>
+<div class="layout">
+<section class="panel"><h2>Incident evidence</h2><p id="evidence-detail" class="detail">Baseline traffic established normal service behavior before introducing controlled failures.</p><div class="rules">
+<div class="rule"><div><strong>ApiUnavailable</strong><br><small>Metrics endpoint scrape failure</small></div><span class="status">Inactive*</span></div>
+<div class="rule"><div><strong>ElevatedErrorRate</strong><br><small>&gt;10% endpoint errors for 30 seconds</small></div><span class="status" id="alert-status">Inactive*</span></div>
+<div class="rule"><div><strong>HighP95Latency</strong><br><small>P95 &gt;500 ms for 30 seconds</small></div><span class="status">Inactive*</span></div>
+</div><p class="muted" style="font-size:12px;margin-top:10px">*Replay indicators represent the scenario and the observed Prometheus screenshots, not a timestamped alert history. The firing alert was verified in a repeated incident test.</p>
+</section>
+<section class="panel"><h2>Recorded test results</h2><p class="muted">3,120 requests across the original three runs</p><div class="table-wrap"><table>
+<thead><tr><th scope="col">Phase</th><th scope="col">Requests</th><th scope="col">HTTP 200</th><th scope="col">HTTP 503</th></tr></thead>
+<tbody><tr data-table="baseline" data-selected="true"><td>Baseline</td><td>720</td><td>720</td><td>0</td></tr><tr data-table="incident"><td>Incident</td><td>1,200</td><td>921</td><td>279</td></tr><tr data-table="recovery"><td>Recovery</td><td>1,200</td><td>1,200</td><td>0</td></tr></tbody>
+<tfoot><tr><td>Total</td><td>3,120</td><td>2,841</td><td>279</td></tr></tfoot>
+</table></div><p class="muted" style="margin-top:12px;font-size:13px">The simulated fault affected the Orders endpoint; Accounts and Catalog returned successful responses in the inspected logs.</p></section>
+</div>
+<section class="section"><h2>Captured monitoring evidence</h2><p class="muted">Screenshots taken from the local running monitoring stack.</p>
+<div class="evidence">
+<figure><h3>Grafana dashboard</h3><a href="docs/screenshots/grafana-dashboard.png" target="_blank" rel="noopener"><img src="docs/screenshots/grafana-dashboard.png" alt="Grafana dashboard showing API traffic, errors by endpoint and post-incident recovery." loading="lazy"></a><figcaption>Request volume, error patterns and latency visualized against the simulated incident.</figcaption><p><a href="https://github.com/chrispcwaves/enterprise-application-monitoring/blob/main/docs/screenshots/grafana-dashboard.png">Open original screenshot on GitHub</a></p></figure>
+<figure><h3>Prometheus firing alert</h3><a href="docs/screenshots/prometheus-alert.png" target="_blank" rel="noopener"><img src="docs/screenshots/prometheus-alert.png" alt="Prometheus alerts page showing one firing ElevatedErrorRate alert." loading="lazy"></a><figcaption>ElevatedErrorRate fired during a repeated error injection run; the availability and latency alerts were inactive.</figcaption><p><a href="https://github.com/chrispcwaves/enterprise-application-monitoring/blob/main/docs/screenshots/prometheus-alert.png">Open original screenshot on GitHub</a></p></figure>
+</div></section>
+<p class="footer">Portfolio reliability lab · synthetic application data · no employer data, real systems or external alert notifications. Replay is derived from aggregate counts, not fabricated time-series telemetry. <a href="https://github.com/chrispcwaves/enterprise-application-monitoring#quick-start">Run the complete monitoring stack locally.</a></p>
+<div id="announcement" aria-live="polite" class="sr-only"></div>
+</main>
+<script>
+"use strict";
+const data={
+ baseline:{title:"Normal traffic",state:"Baseline",total:720,success:720,fail:0,rate:8,detail:"The script sent 720 normal requests across Accounts, Catalog and Orders. All returned HTTP 200.",evidence:"Baseline traffic established normal service behavior before introducing controlled failures."},
+ incident:{title:"Orders degradation",state:"Incident",total:1200,success:921,fail:279,rate:10,detail:"Error injection targeted Orders. Out of 1,200 requests, 279 returned HTTP 503, corresponding to a 23.25% error rate across the API.",evidence:"Structured request logs isolated the simulated failures to the Orders route. Prometheus subsequently fired ElevatedErrorRate in a repeat run."},
+ recovery:{title:"Normal traffic restored",state:"Recovery",total:1200,success:1200,fail:0,rate:10,detail:"After the fault traffic stopped, the normal scenario processed all 1,200 requests successfully. No HTTP 503 responses occurred.",evidence:"The recovery run returned HTTP 200 for every request. An inactive Prometheus alert screenshot was observed after the first incident and before the repeated test."}
+};
+const keys=["baseline","incident","recovery"], byId=id=>document.getElementById(id), n=v=>v.toLocaleString("en-US");
+let selected="baseline", timer=null;
+const pct=d=>100*d.fail/d.total, formatted=v=>Number.isInteger(v)?v.toFixed(0)+"%":v.toFixed(2)+"%";
+function render(key){
+ if(!data[key])return;
+ selected=key;
+ const d=data[key], errors=pct(d), errorPhase=key==="incident";
+ byId("requests").textContent=n(d.total);byId("successful").textContent=n(d.success);byId("failed").textContent=n(d.fail);byId("rate").textContent=d.rate+" req/s target";byId("error-rate").textContent=formatted(errors);
+ byId("failed").classList.toggle("danger",errorPhase);byId("error-rate").classList.toggle("danger",errorPhase);
+ byId("phase-title").textContent=d.title;byId("phase-status").textContent=d.state;byId("phase-status").classList.toggle("bad",errorPhase);
+ byId("phase-detail").textContent=d.detail;byId("evidence-detail").textContent=d.evidence;
+ byId("meter-ok").style.width=(100-errors)+"%";byId("meter-err").style.width=errors+"%";
+ byId("meter").setAttribute("aria-label",formatted(100-errors)+" successful responses, "+formatted(errors)+" failures");
+ byId("success-label").textContent=n(d.success)+" successful";byId("failure-label").textContent=n(d.fail)+" failed";
+ byId("alert-status").textContent=errorPhase?"Firing*":"Inactive*";byId("alert-status").classList.toggle("bad",errorPhase);
+ byId("progress").style.width=(keys.indexOf(key)+1)*100/keys.length+"%";
+ document.querySelectorAll("[data-phase]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.phase===key)));
+ document.querySelectorAll("[data-chart]").forEach(row=>row.classList.toggle("selected",row.dataset.chart===key));
+ document.querySelectorAll("[data-table]").forEach(row=>row.dataset.selected=String(row.dataset.table===key));
+ byId("announcement").textContent=d.title+": "+n(d.total)+" requests, "+formatted(errors)+" error rate.";
+}
+function pause(){if(timer!==null){clearInterval(timer);timer=null;}byId("play").disabled=false;byId("pause").disabled=true;}
+function play(){pause();let index=0;render(keys[index]);byId("play").disabled=true;byId("pause").disabled=false;timer=setInterval(()=>{index++;if(index>=keys.length){pause();return;}render(keys[index]);},2400);}
+document.querySelectorAll("[data-phase]").forEach(button=>button.addEventListener("click",()=>{pause();render(button.dataset.phase);}));
+byId("play").addEventListener("click",play);byId("pause").addEventListener("click",pause);render("baseline");
+</script>
+</body>
+</html>
